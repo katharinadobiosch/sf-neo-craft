@@ -23,6 +23,18 @@ export async function action({request, context}) {
 
   const formData = await request.formData();
 
+  if (formData.has('saveCartDetails')) {
+    try {
+      return await saveCartDetails(cart, formData);
+    } catch (error) {
+      console.error('Cart details could not be saved', error);
+      return data(
+        {requestNumber: formData.get('saveCartDetails'), ok: false},
+        {status: 502},
+      );
+    }
+  }
+
   const {action, inputs} = CartForm.getFormInput(formData);
 
   if (!action) {
@@ -105,6 +117,45 @@ export async function action({request, context}) {
       },
     },
     {status, headers},
+  );
+}
+
+async function saveCartDetails(cart, formData) {
+  const requestNumber = formData.get('saveCartDetails');
+  const failed = () => data({requestNumber, ok: false}, {status: 400});
+  const current = await cart.get();
+  if (!current || current.id !== formData.get('cartId')) return failed();
+
+  let updated = current;
+  const note = formData.get('note');
+  if (typeof note === 'string' && note !== current.note) {
+    const result = await cart.updateNote(note);
+    if (!result.cart || result.errors?.length || result.userErrors?.length)
+      return failed();
+    updated = result.cart;
+  }
+
+  const consent = formData.get('shippingConsent');
+  if (consent === 'Yes' || consent === 'No') {
+    const attributes = (current.attributes ?? []).filter(
+      ({key}) => key !== 'Shipping Consent',
+    );
+    const result = await cart.updateAttributes([
+      ...attributes,
+      {key: 'Shipping Consent', value: consent},
+    ]);
+    if (!result.cart || result.errors?.length || result.userErrors?.length)
+      return failed();
+    updated = result.cart;
+  }
+
+  return data(
+    {
+      requestNumber,
+      ok: true,
+      checkoutUrl: updated.checkoutUrl ?? current.checkoutUrl,
+    },
+    {headers: cart.setCartId(updated.id)},
   );
 }
 

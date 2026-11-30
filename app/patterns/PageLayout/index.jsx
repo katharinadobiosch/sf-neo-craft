@@ -3,6 +3,7 @@ import {Suspense, useId} from 'react';
 import {Footer} from '~/patterns/Footer';
 import {Header, HeaderMenu} from '~/patterns/Header';
 import {CartMain} from '~/patterns/Cart/CartMain';
+import {CartDetailsProvider} from '~/patterns/Cart/CartDetails';
 import {
   SEARCH_ENDPOINT,
   SearchFormPredictive,
@@ -17,7 +18,6 @@ import {Aside, AsideProvider} from '~/patterns/Aside';
 export function PageLayout({
   cart,
   children = null,
-  footer,
   header,
   isLoggedIn,
   publicStoreDomain,
@@ -125,54 +125,54 @@ export function PageLayout({
   const bgFooterColor = getFooterVariant(location.pathname);
 
   return (
-    <AsideProvider>
-      <CartAside cart={cart} />
-      <SearchAside />
-      <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
-      {header && (
-        <Header
-          header={header}
-          cart={cart}
-          language={
-            typeof consent?.language === 'string' ? consent.language : 'DE'
-          }
-          isLoggedIn={isLoggedIn}
-          publicStoreDomain={publicStoreDomain}
-          primaryDomainUrl={header?.shop?.primaryDomain?.url}
-          variant={bgHeaderColor}
+    <CartDetailsProvider>
+      <AsideProvider>
+        <CartAside cart={cart} />
+        <SearchAside />
+        <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
+        {header && (
+          <Header
+            header={header}
+            cart={cart}
+            language={
+              typeof consent?.language === 'string' ? consent.language : 'DE'
+            }
+            isLoggedIn={isLoggedIn}
+            publicStoreDomain={publicStoreDomain}
+            primaryDomainUrl={header?.shop?.primaryDomain?.url}
+            variant={bgHeaderColor}
+          />
+        )}
+
+        {showLocationBar && locationLabel && (
+          <div className="location-bar">
+            <svg
+              className="location-bar__arrow"
+              viewBox="0 0 32 22"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M1 11H29M20 2L29 11L20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+            </svg>
+            <span>{locationLabel}</span>
+          </div>
+        )}
+
+        <main className={showLocationBar ? 'main--with-location' : ''}>
+          {children}
+        </main>
+
+        <Footer
+          language={consent?.language}
+          variant={bgFooterColor}
         />
-      )}
-
-      {showLocationBar && locationLabel && (
-        <div className="location-bar">
-          <svg
-            className="location-bar__arrow"
-            viewBox="0 0 32 22"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M1 11H29M20 2L29 11L20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            />
-          </svg>
-          <span>{locationLabel}</span>
-        </div>
-      )}
-
-      <main className={showLocationBar ? 'main--with-location' : ''}>
-        {children}
-      </main>
-
-      <Footer
-        footer={footer}
-        header={header}
-        publicStoreDomain={publicStoreDomain}
-        variant={bgFooterColor}
-      />
-    </AsideProvider>
+      </AsideProvider>
+    </CartDetailsProvider>
   );
 }
 
@@ -307,7 +307,6 @@ function MobileMenuAside({header, publicStoreDomain}) {
 /**
  * @typedef {Object} PageLayoutProps
  * @property {Promise<CartApiQueryFragment|null>} cart
- * @property {Promise<FooterQuery|null>} footer
  * @property {HeaderQuery} header
  * @property {Promise<boolean>} isLoggedIn
  * @property {string} publicStoreDomain

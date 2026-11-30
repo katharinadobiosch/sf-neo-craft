@@ -1,4 +1,5 @@
-import {Form, useActionData, useNavigation} from 'react-router';
+import {Form, Link, useActionData, useNavigation} from 'react-router';
+import {REFUND_POLICY_PATH} from '~/patterns/Footer';
 import '../styles/withdrawal.scss';
 
 function normalize(value) {
@@ -66,7 +67,8 @@ export async function action({request, context}) {
   }
 
   if (!orderNumber) {
-    errors.orderNumber = 'Please enter your order number.';
+    errors.orderNumber =
+      'Please enter your order number, invoice number, or order date.';
   }
 
   if (Object.keys(errors).length > 0) {
@@ -126,7 +128,7 @@ export async function action({request, context}) {
         <td>${safeEmail}</td>
       </tr>
       <tr>
-        <th align="left">Order number</th>
+        <th align="left">Order reference</th>
         <td>${safeOrderNumber}</td>
       </tr>
       <tr>
@@ -159,7 +161,7 @@ export async function action({request, context}) {
         <td>${safeName}</td>
       </tr>
       <tr>
-        <th align="left">Order number</th>
+        <th align="left">Order reference</th>
         <td>${safeOrderNumber}</td>
       </tr>
       <tr>
@@ -187,7 +189,7 @@ export async function action({request, context}) {
       from,
       to: recipient,
       replyTo: email,
-      subject: `Withdrawal – order ${orderNumber}`,
+      subject: `Withdrawal – ${orderNumber}`,
       html: merchantHtml,
     });
 
@@ -196,7 +198,7 @@ export async function action({request, context}) {
       from,
       to: email,
       replyTo: recipient,
-      subject: `Confirmation of your withdrawal – order ${orderNumber}`,
+      subject: `Confirmation of your withdrawal – ${orderNumber}`,
       html: customerHtml,
     });
 
@@ -233,8 +235,8 @@ export default function WithdrawalPage() {
           <h1>Withdrawal received</h1>
 
           <p>
-            Your withdrawal for order <strong>{actionData.orderNumber}</strong>{' '}
-            was submitted successfully.
+            Your withdrawal for <strong>{actionData.orderNumber}</strong> was
+            submitted successfully.
           </p>
 
           <p>We have sent a confirmation to the email address you provided.</p>
@@ -252,7 +254,17 @@ export default function WithdrawalPage() {
         <h1>Withdraw from contract</h1>
 
         <p className="withdrawal-intro">
-          Please enter the details of the order you wish to withdraw from.
+          Please enter your details below to withdraw from your contract, in
+          whole or in part. You do not need to provide a reason.
+        </p>
+        <p className="withdrawal-intro">
+          Once submitted, we will send you an email confirming receipt of your
+          withdrawal request, including the date and time of submission.
+        </p>
+        <p className="withdrawal-intro">
+          For more information about your statutory withdrawal rights, please
+          see our{' '}
+          <Link to={REFUND_POLICY_PATH}>Right of Withdrawal policy</Link>.
         </p>
 
         <Form method="post" className="withdrawal-form">
@@ -310,7 +322,9 @@ export default function WithdrawalPage() {
           </div>
 
           <div className="withdrawal-field">
-            <label htmlFor="orderNumber">Order number *</label>
+            <label htmlFor="orderNumber">
+              Order number / Invoice number / Order date *
+            </label>
 
             <input
               id="orderNumber"

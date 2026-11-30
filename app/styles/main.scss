@@ -83,7 +83,7 @@ body {
 
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: 'GTF Good Sans', sans-serif;
+  font-family: var(--storefront-font, 'GTF Good Sans', sans-serif);
   font-size: 1.4rem;
   line-height: 1.6;
   color: var(--text-default);

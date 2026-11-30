@@ -1,115 +1,39 @@
-import {Suspense} from 'react';
-import {Await, NavLink} from 'react-router';
+import {NavLink} from 'react-router';
 
-/**
- * @param {FooterProps}
- */
-export function Footer({
-  footer: footerPromise,
-  header,
-  publicStoreDomain,
-  variant = 'default',
-}) {
-  return (
-    <Suspense>
-      <Await resolve={footerPromise}>
-        {(mainFooter) => (
-          <footer className={`footer ${variant ? `footer--${variant}` : ''}`}>
-            {mainFooter?.menu && header.shop.primaryDomain?.url && (
-              <FooterMenu
-                menu={mainFooter.menu}
-                primaryDomainUrl={header.shop.primaryDomain.url}
-                publicStoreDomain={publicStoreDomain}
-              />
-            )}
-          </footer>
-        )}
-      </Await>
-    </Suspense>
-  );
-}
+export const REFUND_POLICY_PATH = '/policies/refund-policy';
+export const WARRANTY_PATH = '/pages/warranty';
 
-/**
- * @param {{
- *   menu: FooterQuery['menu'];
- *   primaryDomainUrl: FooterProps['header']['shop']['primaryDomain']['url'];
- *   publicStoreDomain: string;
- * }}
- */
-function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
-  return (
-    <nav className="footer-menu" role="navigation">
-      {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
-        if (!item.url) return null;
-        // if the url is internal, we strip the domain
-        const url =
-          item.url.includes('myshopify.com') ||
-          item.url.includes(publicStoreDomain) ||
-          item.url.includes(primaryDomainUrl)
-            ? new URL(item.url).pathname
-            : item.url;
-        const isExternal = !url.startsWith('/');
-        return isExternal ? (
-          <a href={url} key={item.id} rel="noopener noreferrer" target="_blank">
-            {item.title}
-          </a>
-        ) : (
-          <NavLink
-            end
-            key={item.id}
-            prefetch="intent"
-            style={activeLinkStyle}
-            to={url}
-          >
-            {item.title}
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-}
-
-const FALLBACK_FOOTER_MENU = {
-  id: 'gid://shopify/Menu/199655620664',
-  items: [
-    {
-      id: 'gid://shopify/MenuItem/461633060920',
-      resourceId: 'gid://shopify/ShopPolicy/23358046264',
-      tags: [],
-      title: 'Privacy Policy',
-      type: 'SHOP_POLICY',
-      url: '/policies/privacy-policy',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461633093688',
-      resourceId: 'gid://shopify/ShopPolicy/23358013496',
-      tags: [],
-      title: 'Refund Policy',
-      type: 'SHOP_POLICY',
-      url: '/policies/refund-policy',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461633126456',
-      resourceId: 'gid://shopify/ShopPolicy/23358111800',
-      tags: [],
-      title: 'Shipping Policy',
-      type: 'SHOP_POLICY',
-      url: '/policies/shipping-policy',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461633159224',
-      resourceId: 'gid://shopify/ShopPolicy/23358079032',
-      tags: [],
-      title: 'Terms of Service',
-      type: 'SHOP_POLICY',
-      url: '/policies/terms-of-service',
-      items: [],
-    },
+const legalLinks = [
+  ['/pages/imprint-1', 'Impressum', 'Legal Notice'],
+  ['/pages/general-terms-and-conditions', 'AGB', 'Terms & Conditions'],
+  [
+    '/pages/data-protection-declaration',
+    'Datenschutzerklärung',
+    'Privacy Policy',
   ],
-};
+  [REFUND_POLICY_PATH, 'Widerrufsbelehrung', 'Withdrawal Policy'],
+  ['/withdrawal', 'Vertrag widerrufen', 'Withdrawal from contract'],
+  [WARRANTY_PATH, 'Garantie', 'Warranty'],
+];
+
+export function Footer({language, variant = 'default'}) {
+  const english = language === 'EN';
+
+  return (
+    <footer className={`footer footer--${variant}`}>
+      <nav
+        className="footer-menu"
+        aria-label={english ? 'Legal' : 'Rechtliches'}
+      >
+        {legalLinks.map(([path, de, en]) => (
+          <NavLink end key={path} to={path} style={activeLinkStyle}>
+            {english ? en : de}
+          </NavLink>
+        ))}
+      </nav>
+    </footer>
+  );
+}
 
 /**
  * @param {{
@@ -123,13 +47,3 @@ function activeLinkStyle({isActive, isPending}) {
     color: isPending ? 'grey' : 'black',
   };
 }
-
-/**
- * @typedef {Object} FooterProps
- * @property {Promise<FooterQuery|null>} footer
- * @property {HeaderQuery} header
- * @property {string} publicStoreDomain
- */
-
-/** @typedef {import('storefrontapi.generated').FooterQuery} FooterQuery */
-/** @typedef {import('storefrontapi.generated').HeaderQuery} HeaderQuery */
