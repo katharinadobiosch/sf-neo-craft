@@ -1,18 +1,11 @@
 import type {LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {json} from '@remix-run/server-runtime';
 import {useLoaderData} from 'react-router';
-import {Image} from '@shopify/hydrogen';
-import './bespoke.scss';
-
-type Img = {
-  url: string;
-  width?: number;
-  height?: number;
-  altText?: string;
-};
+import {ProjectGallery, type Project} from '../HeroSplit/ProjectGallery';
 
 type MetaField = {
   key: string;
+  type?: string;
   value?: string | null;
   reference?: unknown;
   references?: {nodes?: unknown[]} | null;
@@ -33,15 +26,7 @@ type MediaImageRef = {
   } | null;
 };
 
-type BespokeItem = {
-  id: string;
-  images: Img[];
-  portrait: boolean;
-  title: string;
-  year: string;
-  products: string;
-  position: number;
-};
+type BespokeItem = Project & {position: number};
 
 function isMediaImageRef(value: unknown): value is MediaImageRef {
   return (
@@ -65,8 +50,9 @@ export async function loader({context}: LoaderFunctionArgs) {
 
       const title = getField('title')?.value?.trim() ?? '';
       const year = getField('year')?.value?.trim() ?? '';
+      const client = getField('client')?.value?.trim() ?? '';
       const products = getField('products')?.value?.trim() ?? '';
-      const portrait = getField('portrait')?.value === 'true';
+      const descriptionField = getField('description');
 
       const rawPosition = getField('position')?.value;
       const position = rawPosition
@@ -95,16 +81,21 @@ export async function loader({context}: LoaderFunctionArgs) {
       return {
         id: node.id,
         images,
-        portrait,
+        description: descriptionField?.value?.trim() ?? '',
+        descriptionIsRichText: descriptionField?.type === 'rich_text_field',
         title,
         year,
+        client,
         products,
         position,
       };
     })
     .sort((a, b) => a.position - b.position);
 
-  return json<{items: BespokeItem[]}>({items});
+  return json<{items: BespokeItem[]; english: boolean}>({
+    items,
+    english: context.storefront.i18n.language === 'EN',
+  });
 }
 
 const BESPOKE_QUERY = `#graphql
@@ -115,8 +106,9 @@ const BESPOKE_QUERY = `#graphql
         updatedAt
         fields {
           key
+          type
           value
-          references(first: 2) {
+          references(first: 50) {
             nodes {
               __typename
               ... on MediaImage {
@@ -135,107 +127,7 @@ const BESPOKE_QUERY = `#graphql
   }
 `;
 
-type LoaderData = {
-  items: BespokeItem[];
-};
-
 export default function BespokePage() {
-  const {items = []} = useLoaderData() as LoaderData;
-
-  const columnHeights = [0, 0];
-
-  const positionedItems = items.map((item) => {
-    const column = columnHeights[0] <= columnHeights[1] ? 1 : 2;
-    const occupiedRows = item.portrait ? 2 : 1;
-
-    columnHeights[column - 1] += occupiedRows;
-
-    return {
-      ...item,
-      column,
-    };
-  });
-
-  return (
-    <div className="collections bespoke">
-      <div className="collections-grid">
-        {positionedItems.map((item) => (
-          <div
-            key={item.id}
-            className={[
-              'product-item',
-              item.portrait
-                ? 'product-item--portrait'
-                : 'product-item--landscape',
-              item.column === 2 ? 'product-item--right' : 'product-item--left',
-            ].join(' ')}
-          >
-            <FigureCard
-              images={item.images}
-              title={item.title}
-              year={item.year}
-              products={item.products}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function FigureCard({
-  images,
-  title,
-  year,
-  products,
-}: {
-  images: Img[];
-  title: string;
-  year: string;
-  products: string;
-}) {
-  const primaryImage = images[0];
-  const hoverImage = images[1];
-
-  return (
-    <figure className="card">
-      <div className="product-media card__media">
-        {primaryImage && (
-          <Image
-            data={{
-              url: primaryImage.url,
-              altText: primaryImage.altText ?? title,
-              width: primaryImage.width,
-              height: primaryImage.height,
-            }}
-            className="card__img card__img--primary"
-            sizes="(min-width:1200px) 50vw, (min-width:768px) 50vw, 100vw"
-            loading="lazy"
-          />
-        )}
-
-        {hoverImage && (
-          <Image
-            data={{
-              url: hoverImage.url,
-              altText: hoverImage.altText ?? title,
-              width: hoverImage.width,
-              height: hoverImage.height,
-            }}
-            className="card__img card__img--secondary"
-            sizes="(min-width:1200px) 50vw, (min-width:768px) 50vw, 100vw"
-            loading="lazy"
-          />
-        )}
-      </div>
-
-      <figcaption className="product-caption">
-        {title && <div className="product-title">Projekt: {title}</div>}
-
-        {year && <div className="project-meta">Jahr: {year}</div>}
-
-        {products && <div className="project-meta">Produkte: {products}</div>}
-      </figcaption>
-    </figure>
-  );
+  const {items, english} = useLoaderData<typeof loader>();
+  return <ProjectGallery items={items} english={english} />;
 }

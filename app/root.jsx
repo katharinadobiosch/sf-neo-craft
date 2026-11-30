@@ -10,7 +10,7 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import favicon from '~/assets/favicon.svg';
-import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {HEADER_QUERY} from '~/lib/fragments';
 import baseStyles from '~/styles/base/_base.scss?url';
 import formStyles from '~/styles/base/_form.scss?url';
 import resetStyles from '~/styles/base/_reset.scss?url';
@@ -33,8 +33,6 @@ import swiperCss from 'swiper/css?url';
 import swiperPaginationCss from 'swiper/css/pagination?url';
 import mediaGalleryCss from '~/patterns/MediaGallery/mediaGallery.scss?url';
 import ProductMetaAccordionCss from '~/patterns/ProductMetaAccordion/ProductMetaAccordion.scss?url';
-import bespokeStyles from '~/patterns/Bespoke/bespoke.scss?url';
-import highlightsStyles from '~/patterns/Highlights/highlights.scss?url';
 // import materialStyles from '~/patterns/Materials/materials.scss?url';
 import dealersStyles from '~/patterns/Dealers/dealers.scss?url';
 import mainCollectionStyles from '~/patterns/MainCollection/mainCollection.scss?url';
@@ -97,9 +95,7 @@ export function links() {
     {rel: 'stylesheet', href: swiperCss},
     {rel: 'stylesheet', href: swiperPaginationCss},
     {rel: 'stylesheet', href: mediaGalleryCss},
-    {rel: 'stylesheet', href: bespokeStyles},
     {rel: 'stylesheet', href: ProductMetaAccordionCss},
-    {rel: 'stylesheet', href: highlightsStyles},
     // {rel: 'stylesheet', href: materialStyles},
     {rel: 'stylesheet', href: dealersStyles},
     {rel: 'stylesheet', href: mainCollectionStyles},
@@ -129,6 +125,7 @@ export async function loader(args) {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    goodSans: getGoodSansFonts(env),
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
@@ -144,6 +141,41 @@ export async function loader(args) {
   };
 }
 
+function getGoodSansFonts(env) {
+  const fonts = [
+    [100, env.PUBLIC_GOOD_SANS_THIN_URL],
+    [400, env.PUBLIC_GOOD_SANS_REGULAR_URL],
+    [700, env.PUBLIC_GOOD_SANS_BOLD_URL],
+  ];
+
+  if (fonts.some(([, value]) => !value)) return null;
+
+  try {
+    return fonts
+      .map(([weight, value]) => {
+        const url = new URL(value);
+        if (
+          url.origin !== 'https://cdn.shopify.com' ||
+          !url.pathname.toLowerCase().endsWith('.woff2')
+        ) {
+          throw new Error('Expected a Shopify CDN WOFF2 URL');
+        }
+
+        const source = JSON.stringify(url.href.replaceAll('<', '%3C'));
+        return `@font-face {
+          font-family: "Good Sans Web";
+          src: url(${source}) format("woff2");
+          font-weight: ${weight};
+          font-style: normal;
+          font-display: swap;
+        }`;
+      })
+      .join('\n');
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
@@ -152,17 +184,26 @@ export async function loader(args) {
 async function loadCriticalData({context}) {
   const {storefront} = context;
 
-  const [header] = await Promise.all([
+  const [header, legalGuaranteeData] = await Promise.all([
     storefront.query(HEADER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        headerMenuHandle: 'new-shop__main-menu', // Adjust to your header menu handle
+        headerMenuHandle: 'new-shop__main-menu',
       },
     }),
-    // Add other queries here, so that they are loaded in parallel
+    storefront.query(LEGAL_GUARANTEE_QUERY).catch((error) => {
+      console.error('Failed to load legal guarantee images', error);
+      return null;
+    }),
   ]);
 
-  return {header};
+  return {
+    header,
+    legalGuaranteeImages: {
+      de: legalGuaranteeData?.shop?.legalGuaranteeDe?.reference?.image?.url ?? null,
+      en: legalGuaranteeData?.shop?.legalGuaranteeEn?.reference?.image?.url ?? null,
+    },
+  };
 }
 
 /**
@@ -172,25 +213,11 @@ async function loadCriticalData({context}) {
  * @param {LoaderFunctionArgs}
  */
 function loadDeferredData({context}) {
-  const {storefront, customerAccount, cart} = context;
+  const {customerAccount, cart} = context;
 
-  // defer the footer query (below the fold)
-  const footer = storefront
-    .query(FOOTER_QUERY, {
-      cache: storefront.CacheLong(),
-      variables: {
-        footerMenuHandle: 'mainfooter', // Adjust to your footer menu handle
-      },
-    })
-    .catch((error) => {
-      // Log query errors, but don't throw them so the page can still render
-      console.error(error);
-      return null;
-    });
   return {
     cart: cart.get(),
     isLoggedIn: customerAccount.isLoggedIn(),
-    footer,
   };
 }
 
@@ -211,6 +238,11 @@ export function Layout({children}) {
         <link rel="stylesheet" href={appStyles}></link>
         <Meta />
         <Links />
+        {data?.goodSans && (
+          <style nonce={nonce}>
+            {`${data.goodSans} :root { --storefront-font: "Good Sans Web", sans-serif; }`}
+          </style>
+        )}
       </head>
       <body>
         {/* <IntroAnimation oncePerSession={false} /> */}
@@ -269,3 +301,35 @@ export function ErrorBoundary() {
 /** @typedef {import('@shopify/remix-oxygen').LoaderFunctionArgs} LoaderFunctionArgs */
 /** @typedef {import('react-router').ShouldRevalidateFunction} ShouldRevalidateFunction */
 /** @typedef {import('@shopify/remix-oxygen').SerializeFrom<typeof loader>} LoaderReturnData */
+
+
+const LEGAL_GUARANTEE_QUERY = `#graphql
+  query LegalGuaranteeImages {
+    shop {
+      legalGuaranteeDe: metafield(
+        namespace: "custom"
+        key: "legal_guarantee_de"
+      ) {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+            }
+          }
+        }
+      }
+      legalGuaranteeEn: metafield(
+        namespace: "custom"
+        key: "legal_guarantee_en"
+      ) {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+            }
+          }
+        }
+      }
+    }
+  }
+`;

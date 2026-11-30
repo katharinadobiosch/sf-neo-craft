@@ -222,7 +222,19 @@
 
   &__cart {
     font-size: 1.2rem;
-    padding: 0 8px 8px 0;
+    padding: 0 0 8px 8px;
+  }
+
+  @media (min-width: 992px) {
+    &--black &__right {
+      position: relative;
+    }
+
+    &--black &__cart {
+      position: absolute;
+      left: 100%;
+      bottom: 0;
+    }
   }
 
   &__container--has-cart {

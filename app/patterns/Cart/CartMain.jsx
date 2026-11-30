@@ -26,9 +26,7 @@ export function CartMain({layout, cart: originalCart}) {
     <div className={className}>
       <CartEmpty hidden={linesCount} layout={layout} />
       <div className="cart-details">
-        <div aria-labelledby="cart-lines">
-          <h1>Warenkorb</h1>
-
+        <div className="cart-lines">
           <ul>
             {(cart?.lines?.nodes ?? []).map((line) => (
               <CartLineItem key={line.id} line={line} layout={layout} />

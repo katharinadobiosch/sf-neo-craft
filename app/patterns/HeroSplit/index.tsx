@@ -183,16 +183,24 @@ export function HeroSplit_GalleryBand({
   rightHoverImg,
   bandColor = '#8F8CF6',
   heroSplitText,
+  details,
+  className,
+  ariaLabel,
 }: {
   leftImg?: ImgLike;
   leftHoverImg?: ImgLike;
   rightImg?: ImgLike;
   rightHoverImg?: ImgLike;
   bandColor?: string;
-  heroSplitText: string | null;
+  heroSplitText?: string | null;
+  details?: React.ReactNode;
+  className?: string;
+  ariaLabel?: string;
 }) {
   return (
     <HeroSplit
+      className={className}
+      ariaLabel={ariaLabel}
       rightAspect="781/941"
       leftTopAspect="781/520"
       leftBottomAspect="781/422"
@@ -200,7 +208,11 @@ export function HeroSplit_GalleryBand({
       bandColor={bandColor}
       leftTop={<HoverImage image={leftImg} hoverImage={leftHoverImg} />}
       leftBottom={
-        heroSplitText ? (
+        details ? (
+          <div className="hs-quote">
+            <div className="hs-quote__inner">{details}</div>
+          </div>
+        ) : heroSplitText ? (
           <blockquote className="hs-quote">
             <div className="hs-quote__inner">{heroSplitText}</div>
           </blockquote>

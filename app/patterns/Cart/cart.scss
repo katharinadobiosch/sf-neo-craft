@@ -21,10 +21,6 @@
   margin: 0;
   overflow-x: clip;
 
-  h1 {
-    font-size: 1.7rem;
-    padding: 0 1rem;
-  }
 }
 
 .cart-main {
@@ -39,12 +35,9 @@
   display: flex;
   flex-direction: column;
 
-  h1 {
-    padding: 0;
-  }
 }
 
-.cart-details > div[aria-labelledby='cart-lines'] {
+.cart-details > .cart-lines {
   padding: 1rem;
   width: 100%;
 }
@@ -269,11 +262,6 @@
     padding: 2rem 0 2.5rem;
   }
 
-  .cart h1 {
-    font-size: 2rem;
-    padding: 0;
-  }
-
   .cart-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
@@ -282,7 +270,7 @@
     width: 100%;
   }
 
-  .cart-details > div[aria-labelledby='cart-lines'] {
+  .cart-details > .cart-lines {
     width: 100%;
     padding: 0 2rem;
     border-right: 1px solid black;
@@ -344,23 +332,13 @@
 
 @media (min-width: 992px) {
   .cart {
-    padding: 3rem 0 3rem;
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+    padding: 3rem 0;
     position: relative;
-
-    h1 {
-      font-size: 2.2rem;
-      padding: 0 4.9rem;
-    }
 
     &::after {
       content: '';
       position: absolute;
-      left: 48px;
-      right: 48px;
+      inset-inline: 0;
       top: 3rem;
       height: 1px;
       background: black;
@@ -378,10 +356,10 @@
     position: relative;
   }
 
-  .cart-details > div[aria-labelledby='cart-lines'] {
+  .cart-details > .cart-lines {
     flex: 0 0 50%;
     width: 50%;
-    padding: 0 4.9rem 0 10rem;
+    padding: 0 4.9rem;
     border-right: 1px solid black;
     box-sizing: border-box;
     min-height: calc(100vh - 120px);
@@ -393,6 +371,10 @@
     width: 50%;
     padding: 0 4.9rem 0 0rem;
     box-sizing: border-box;
+  }
+
+  .cart .cart-lines {
+    padding-inline-start: 0;
   }
 
   .cart-line {
@@ -471,7 +453,7 @@
 
   .cart-summary-grid .cell.label {
     border-right: 1px solid black;
-    padding-left: 10rem;
+    padding-left: 4.9rem;
   }
 
   .cart-summary-grid .cell.value {
@@ -482,7 +464,7 @@
     grid-column: auto;
     border-right: 1px solid black;
     font-size: 20px;
-    padding-left: 10rem;
+    padding-left: 4.9rem;
     text-align: left;
   }
 
@@ -490,5 +472,256 @@
     grid-column: auto;
     font-size: 16px;
     width: auto;
+  }
+}
+
+/* ----------------------------------
+   NEOCRAFT cart summary
+---------------------------------- */
+
+.nc-cart-summary {
+  width: 100%;
+  min-width: 0;
+  color: #000;
+  background: #fff;
+
+  &__table {
+    border-top: 1px solid #000;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-bottom: 1px solid #000;
+  }
+
+  &__label,
+  &__value {
+    min-width: 0;
+    padding: 16px 0;
+  }
+
+  &__label {
+    font-weight: 500;
+  }
+
+  &__value {
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+
+  &__note {
+    display: block;
+    width: 100%;
+    min-height: 70px;
+    border: 0;
+    padding: 0;
+    resize: vertical;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+
+  &__notices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:hover {
+        opacity: 0.6;
+      }
+    }
+  }
+
+  &__shipping {
+    p {
+      margin: 0 0 14px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  &__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+
+    input {
+      flex: 0 0 auto;
+      margin: 3px 0 0;
+      accent-color: #000;
+    }
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid #000;
+    margin-top: -1px;
+  }
+
+  &__subtotal {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+
+    strong {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    small {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+  }
+
+  &__subtotal:hover {
+    background: #000;
+    color: #fff;
+  }
+
+  &__arrow {
+    font-size: 2.6rem;
+    font-weight: 300;
+  }
+
+  &__error {
+    margin-top: 16px;
+  }
+
+  &__action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 12px;
+    min-height: 65px;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    cursor: pointer;
+    color: #000;
+    background: #fff;
+    text-align: center;
+    text-decoration: none;
+    font-size: 1.5rem;
+    transition: background 180ms ease, color 180ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: #000;
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    &__row {
+      grid-template-columns: 39% 61%;
+    }
+
+    &__label,
+    &__value {
+      padding: 20px 24px;
+    }
+
+    &__label {
+      border-right: 1px solid #000;
+    }
+
+    &__actions {
+      grid-template-columns: minmax(0, 1.3fr) 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 992px) {
+    &__label,
+    &__value {
+      padding: 22px 30px;
+    }
+
+    &__value {
+      font-size: 1.15rem;
+    }
+
+    &__notices {
+      gap: 10px;
+    }
+
+    &__actions {
+      margin-top: 0;
+    }
+
+    &__action {
+      font-size: 1.6rem;
+    }
+  }
+}
+
+/* Cart summary typography refinements */
+.nc-cart-summary {
+  .nc-cart-summary__value {
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+
+  .nc-cart-summary__shipping p {
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0 0 1.2rem;
+  }
+
+  .nc-cart-summary__shipping p:last-child {
+    margin-bottom: 0;
+  }
+
+  .nc-cart-summary__notices a,
+  .nc-cart-summary__shipping a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+
+/* EU legal guarantee image from Shopify */
+.nc-cart-summary__legal {
+  width: 100%;
+  max-width: 420px;
+  margin: 20px 0 0 auto;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .nc-cart-summary__legal {
+    max-width: 100%;
   }
 }
