@@ -77,6 +77,27 @@
   .project-gallery__description {
     margin-top: 0.8em;
     white-space: pre-line;
+
+    a {
+      text-decoration: underline;
+    }
+
+    ul,
+    ol {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 0.4em;
+      padding-inline-start: 1.25em;
+      text-align: start;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
   }
 }
 

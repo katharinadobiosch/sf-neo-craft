@@ -1,14 +1,11 @@
 import type {LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {json} from '@remix-run/server-runtime';
 import {useLoaderData} from 'react-router';
-import {
-  ProjectGallery,
-  projectDescription,
-  type Project,
-} from '../HeroSplit/ProjectGallery';
+import {ProjectGallery, type Project} from '../HeroSplit/ProjectGallery';
 
 type MetaField = {
   key: string;
+  type?: string;
   value?: string | null;
   reference?: unknown;
   references?: {nodes?: unknown[]} | null;
@@ -55,7 +52,7 @@ export async function loader({context}: LoaderFunctionArgs) {
       const year = getField('year')?.value?.trim() ?? '';
       const client = getField('client')?.value?.trim() ?? '';
       const products = getField('products')?.value?.trim() ?? '';
-      const description = projectDescription(getField('description')?.value);
+      const descriptionField = getField('description');
 
       const rawPosition = getField('position')?.value;
       const position = rawPosition
@@ -84,7 +81,8 @@ export async function loader({context}: LoaderFunctionArgs) {
       return {
         id: node.id,
         images,
-        description,
+        description: descriptionField?.value?.trim() ?? '',
+        descriptionIsRichText: descriptionField?.type === 'rich_text_field',
         title,
         year,
         client,
@@ -108,6 +106,7 @@ const PROJECTS_QUERY = `#graphql
         updatedAt
         fields {
           key
+          type
           value
           references(first: 50) {
             nodes {
