@@ -48,12 +48,9 @@ export function ProjectGallery({
           const portrait =
             images.find(isPortrait) ??
             images.find((image) => image !== landscape);
-          const remaining = images.filter(
+          const extraImages = images.filter(
             (image) => image !== landscape && image !== portrait,
           );
-          const hover =
-            landscape && remaining.find((image) => !isPortrait(image));
-          const extraImages = remaining.filter((image) => image !== hover);
 
           return (
             <div className="project-gallery__item" key={id}>
@@ -71,9 +68,6 @@ export function ProjectGallery({
                     ...landscape,
                     altText: landscape.altText || title,
                   }
-                }
-                leftHoverImg={
-                  hover && {...hover, altText: hover.altText || title}
                 }
                 rightImg={
                   portrait && {...portrait, altText: portrait.altText || title}
