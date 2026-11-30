@@ -595,6 +595,11 @@
     }
   }
 
+  &__subtotal:hover {
+    background: #000;
+    color: #fff;
+  }
+
   &__arrow {
     font-size: 2.6rem;
     font-weight: 300;
