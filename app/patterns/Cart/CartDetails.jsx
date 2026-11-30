@@ -2,8 +2,39 @@ import {createContext, useContext, useEffect, useRef, useState} from 'react';
 import {useFetcher} from 'react-router';
 
 const CartDetailsContext = createContext(null);
+const noteStorageKey = 'neocraft:pending-cart-note';
 
-export function CartDetailsProvider({children}) {
+function readPendingNote() {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(noteStorageKey) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+function rememberNote(cartId, note) {
+  try {
+    window.sessionStorage.setItem(
+      noteStorageKey,
+      JSON.stringify({cartId, note}),
+    );
+  } catch {
+    // The current page can still save if storage is unavailable.
+  }
+}
+
+function forgetNote(cartId, note) {
+  const stored = readPendingNote();
+  if (stored?.cartId !== cartId || stored.note !== note) return;
+
+  try {
+    window.sessionStorage.removeItem(noteStorageKey);
+  } catch {
+    // The next page can discard the draft when it matches the saved note.
+  }
+}
+
+export function CartDetailsProvider({cart, children}) {
   const fetcher = useFetcher();
   const [draft, setDraft] = useState({});
   const [ready, setReady] = useState(false);
@@ -13,17 +44,52 @@ export function CartDetailsProvider({children}) {
   const requestNumber = useRef(0);
   const inFlight = useRef(null);
   const savedCheckoutUrl = useRef(null);
+  const loadedCartId = useRef(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(cart).then(
+      (current) => {
+        if (!active || !current?.id || loadedCartId.current === current.id)
+          return;
+
+        loadedCartId.current = current.id;
+        const stored = readPendingNote();
+        if (stored?.cartId !== current.id || typeof stored.note !== 'string')
+          return;
+        if (stored.note === (current.note ?? '')) {
+          forgetNote(current.id, stored.note);
+          return;
+        }
+
+        setDraft((previous) =>
+          previous.cartId === current.id
+            ? {note: stored.note, ...previous}
+            : {cartId: current.id, note: stored.note},
+        );
+        setReady(true);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [cart]);
+
   function edit(cartId, values, delay = 0) {
     clearTimeout(timer.current);
+    if (values.note !== undefined) {
+      loadedCartId.current = cartId;
+      rememberNote(cartId, values.note);
+    }
     setDraft((current) =>
       current.cartId === cartId ? {...current, ...values} : {cartId, ...values},
     );
     setSaveFailed(false);
-    setReady(false);
-    timer.current = setTimeout(() => setReady(true), delay);
+    setReady(delay === 0);
+    if (delay > 0) timer.current = setTimeout(() => setReady(true), delay);
   }
 
   function goToCheckout(cartId, url) {
@@ -47,6 +113,7 @@ export function CartDetailsProvider({children}) {
         return;
       }
 
+      if (pending.note !== undefined) forgetNote(pending.cartId, pending.note);
       savedCheckoutUrl.current = {
         cartId: pending.cartId,
         url: fetcher.data.checkoutUrl,

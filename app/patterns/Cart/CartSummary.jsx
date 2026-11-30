@@ -77,9 +77,10 @@ export function CartSummary({cart, layout}) {
               className="nc-cart-summary__note"
               name="note"
               value={note}
-              onChange={(event) =>
-                edit(cart.id, {note: event.target.value}, 800)
-              }
+              onChange={(event) => {
+                const value = event.target.value;
+                edit(cart.id, {note: value}, value === '' ? 0 : 800);
+              }}
               placeholder={
                 english
                   ? 'Leave us a message'

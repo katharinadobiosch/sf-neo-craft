@@ -125,7 +125,7 @@ export function PageLayout({
   const bgFooterColor = getFooterVariant(location.pathname);
 
   return (
-    <CartDetailsProvider>
+    <CartDetailsProvider cart={cart}>
       <AsideProvider>
         <CartAside cart={cart} />
         <SearchAside />

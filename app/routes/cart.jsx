@@ -128,9 +128,14 @@ async function saveCartDetails(cart, formData) {
 
   let updated = current;
   const note = formData.get('note');
-  if (typeof note === 'string' && note !== current.note) {
+  if (typeof note === 'string' && note !== (current.note ?? '')) {
     const result = await cart.updateNote(note);
-    if (!result.cart || result.errors?.length || result.userErrors?.length)
+    if (
+      !result.cart ||
+      result.errors?.length ||
+      result.userErrors?.length ||
+      (note === '' && Boolean(result.cart.note))
+    )
       return failed();
     updated = result.cart;
   }
