@@ -53,6 +53,7 @@ export async function loader({context}: LoaderFunctionArgs) {
 
       const title = getField('title')?.value?.trim() ?? '';
       const year = getField('year')?.value?.trim() ?? '';
+      const client = getField('client')?.value?.trim() ?? '';
       const products = getField('products')?.value?.trim() ?? '';
       const description = projectDescription(getField('description')?.value);
 
@@ -86,6 +87,7 @@ export async function loader({context}: LoaderFunctionArgs) {
         description,
         title,
         year,
+        client,
         products,
         position,
       };
