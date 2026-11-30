@@ -25,12 +25,6 @@ export function CartSummary({cart, layout}) {
     ) ?? false,
   );
 
-  const savedConsent =
-    cart?.attributes?.some(
-      ({key, value}) =>
-        key === 'Shipping Consent' && value === 'Yes',
-    ) ?? false;
-
   const otherAttributes = (cart?.attributes ?? []).filter(
     ({key}) => key !== 'Shipping Consent',
   );
@@ -43,27 +37,23 @@ export function CartSummary({cart, layout}) {
     },
   ];
 
-  // Save message after the user stops typing.
-  useEffect(() => {
-    if (note === (cart?.note ?? '')) return;
+  const noteEditedByUser = useRef(false);
+  const consentEditedByUser = useRef(false);
 
+  useEffect(() => {
+    if (!noteEditedByUser.current) return;
     const timeout = setTimeout(() => {
-      noteContainerRef.current
-        ?.querySelector('form')
-        ?.requestSubmit();
+      noteEditedByUser.current = false;
+      noteContainerRef.current?.querySelector('form')?.requestSubmit();
     }, 800);
-
     return () => clearTimeout(timeout);
-  }, [note, cart?.note]);
+  }, [note]);
 
-  // Save consent immediately after a change.
   useEffect(() => {
-    if (shippingConsent === savedConsent) return;
-
-    consentContainerRef.current
-      ?.querySelector('form')
-      ?.requestSubmit();
-  }, [shippingConsent, savedConsent]);
+    if (!consentEditedByUser.current) return;
+    consentEditedByUser.current = false;
+    consentContainerRef.current?.querySelector('form')?.requestSubmit();
+  }, [shippingConsent]);
 
   const products = lines.map((line) => {
     const options = line.merchandise.selectedOptions
@@ -112,7 +102,10 @@ export function CartSummary({cart, layout}) {
                 className="nc-cart-summary__note"
                 name="note"
                 value={note}
-                onChange={(event) => setNote(event.target.value)}
+                onChange={(event) => {
+                  noteEditedByUser.current = true;
+                  setNote(event.target.value);
+                }}
                 placeholder="Leave us a message"
                 aria-label="Order message"
               />
@@ -186,9 +179,10 @@ export function CartSummary({cart, layout}) {
                   type="checkbox"
                   name="shippingConsent"
                   checked={shippingConsent}
-                  onChange={(event) =>
-                    setShippingConsent(event.target.checked)
-                  }
+                  onChange={(event) => {
+                    consentEditedByUser.current = true;
+                    setShippingConsent(event.target.checked);
+                  }}
                 />
                 <span>
                   I agree that my e-mail address and telephone number
