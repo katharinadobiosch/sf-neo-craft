@@ -1,5 +1,5 @@
 import {Image} from '@shopify/hydrogen';
-import {HeroSplit} from './index';
+import {HeroSplit_GalleryBand} from './index';
 import './projectGallery.scss';
 
 type ProjectImage = {
@@ -47,27 +47,6 @@ function isPortrait(image: ProjectImage) {
   return Boolean(image.width && image.height && image.height > image.width);
 }
 
-function ProjectImageView({
-  image,
-  title,
-  sizes,
-  className,
-}: {
-  image: ProjectImage;
-  title: string;
-  sizes: string;
-  className?: string;
-}) {
-  return (
-    <Image
-      className={className}
-      data={{...image, altText: image.altText || title}}
-      sizes={sizes}
-      loading="lazy"
-    />
-  );
-}
-
 export function ProjectGallery({
   items,
   english,
@@ -91,7 +70,7 @@ export function ProjectGallery({
 
         return (
           <div className="project-gallery__item" key={id}>
-            <HeroSplit
+            <HeroSplit_GalleryBand
               ariaLabel={title || (english ? 'Project' : 'Projekt')}
               className={[
                 'project-gallery__entry',
@@ -100,27 +79,16 @@ export function ProjectGallery({
               ]
                 .filter(Boolean)
                 .join(' ')}
-              showDivider={Boolean(portrait)}
-              leftTop={
-                landscape && (
-                  <div className="project-gallery__landscape">
-                    <ProjectImageView
-                      image={landscape}
-                      title={title}
-                      sizes="(min-width: 768px) 60vw, 100vw"
-                    />
-                    {hover && (
-                      <ProjectImageView
-                        className="project-gallery__hover"
-                        image={hover}
-                        title={title}
-                        sizes="(min-width: 768px) 60vw, 100vw"
-                      />
-                    )}
-                  </div>
-                )
+              leftImg={
+                landscape && {...landscape, altText: landscape.altText || title}
               }
-              leftBottom={
+              leftHoverImg={
+                hover && {...hover, altText: hover.altText || title}
+              }
+              rightImg={
+                portrait && {...portrait, altText: portrait.altText || title}
+              }
+              details={
                 <div className="project-gallery__details">
                   {title && <h2>{title}</h2>}
                   {year && (
@@ -145,24 +113,15 @@ export function ProjectGallery({
                   )}
                 </div>
               }
-              right={
-                portrait && (
-                  <ProjectImageView
-                    image={portrait}
-                    title={title}
-                    sizes="(min-width: 768px) 35vw, 100vw"
-                  />
-                )
-              }
             />
             {extraImages.length > 0 && (
               <div className="project-gallery__extra">
                 {extraImages.map((image, index) => (
-                  <ProjectImageView
+                  <Image
                     key={`${image.url}-${index}`}
-                    image={image}
-                    title={title}
+                    data={{...image, altText: image.altText || title}}
                     sizes="(min-width: 768px) 30vw, 50vw"
+                    loading="lazy"
                   />
                 ))}
               </div>
