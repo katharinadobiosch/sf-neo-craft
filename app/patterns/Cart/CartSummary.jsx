@@ -125,8 +125,8 @@ export function CartSummary({cart, layout}) {
             </p>
             <p>
               {english
-                ? 'Shipping costs are calculated at checkout based on the items ordered and the delivery destination.'
-                : 'Die Versandkosten werden an der Kasse anhand der bestellten Artikel und des Lieferorts berechnet.'}{' '}
+                ? 'Shipping costs are calculated at checkout based on the items ordered and the delivery destination. For an overview of shipping rates and lead times, please see our'
+                : 'Die Versandkosten werden an der Kasse anhand der bestellten Artikel und des Lieferorts berechnet. Eine Übersicht findest du auf der Seite'}{' '}
               <a
                 href="/pages/versandkosten"
                 target="_blank"
@@ -135,7 +135,7 @@ export function CartSummary({cart, layout}) {
                 {english
                   ? 'Shipping & Delivery'
                   : 'Versandkosten und Lieferzeiten'}
-              </a>
+              </a>{english ? ' page.' : '.'}
             </p>
           </div>
         </div>
@@ -175,8 +175,12 @@ export function CartSummary({cart, layout}) {
             </strong>
             <small>
               {english
-                ? 'incl. VAT, plus shipping costs'
-                : 'inkl. MwSt., zzgl. Versandkosten'}
+                ? 'Subtotal, incl. VAT, plus shipping costs*'
+                : 'Zwischensumme, inkl. MwSt., zzgl. Versandkosten*'}
+              <br />
+              {english
+                ? '(*will be calculated at check out)'
+                : '(*werden an der Kasse berechnet)'}
             </small>
           </div>
         </div>
