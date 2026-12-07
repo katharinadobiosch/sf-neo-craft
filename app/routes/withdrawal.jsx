@@ -85,7 +85,7 @@ export async function action({request, context}) {
   const env = context.env;
 
   const apiKey = env.RESEND_API_KEY;
-  const recipient = 'info@neocraft.com';
+  const recipient = normalize(env.WITHDRAWAL_TO_EMAIL) || 'info@neocraft.com';
   const from =
     env.WITHDRAWAL_FROM_EMAIL || 'NEO/CRAFT <withdrawal@neocraft.com>';
 
