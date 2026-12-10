@@ -39,7 +39,7 @@ test('Navigation: Menu, interne Links und Browser-Zurück', async ({page}) => {
   await expect(menu).toBeVisible();
   await menu.getByRole('link', {name: /PROJECTS/i}).first().click();
   await expect(page).toHaveURL(/\/projects(?:\?|$)/);
-  await expect(page.locator('.collections.highlights')).toBeVisible();
+  await expect(page.locator('.project-gallery')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(initialUrl);
   await page.getByRole('button', {name: 'Toggle menu'}).click();
@@ -142,4 +142,25 @@ test('Content: offensichtliche Testtitel und Platzhalter erkennen', async ({page
     );
     expect(suspicious, `Test- oder Platzhalterdaten in ${route}`).toEqual([]);
   }
+});
+
+
+test('Projects: each image slot has at most one hover image', async ({page}) => {
+  await page.goto('/projects');
+  const projects = page.locator('.project-gallery__entry');
+  await expect(projects.first()).toBeVisible();
+  expect(await page.locator('.project-gallery__extra').count()).toBe(0);
+  for (const project of await projects.all()) {
+    for (const slot of ['.hs-leftTop', '.hs-right']) {
+      const images = project.locator(`${slot} .hs-img > img`);
+      expect(await images.count()).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+test('Warranty: page title appears in the location bar once', async ({page}) => {
+  await page.goto('/pages/warranty');
+  await expect(page.locator('.location-bar h1')).toBeVisible();
+  await expect(page.locator('.location-bar h1')).not.toHaveText('PAGES');
+  await expect(page.locator('main .page > header h1')).toHaveCount(0);
 });

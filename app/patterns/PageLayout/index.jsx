@@ -1,4 +1,4 @@
-import {Await, Link} from 'react-router';
+import {Await, Link, useMatches} from 'react-router';
 import {Suspense, useId} from 'react';
 import {Footer} from '~/patterns/Footer';
 import {Header, HeaderMenu} from '~/patterns/Header';
@@ -24,6 +24,10 @@ export function PageLayout({
   consent,
 }) {
   const location = useLocation();
+  const matches = useMatches();
+  const pageTitle = location.pathname.startsWith('/pages/')
+    ? matches.find((match) => match.id === 'routes/pages.$handle')?.data?.page?.title
+    : undefined;
 
   function getHeaderVariant(pathname) {
     // Kunde: Cart Header schwarz, sonst weiß
@@ -85,6 +89,10 @@ export function PageLayout({
 
     if (parts[0] === 'collections') {
       return `COLLECTION / ${formatLocationPart(parts[1])}`;
+    }
+
+    if (parts[0] === 'pages') {
+      return pageTitle?.toUpperCase() || formatLocationPart(parts[1]);
     }
 
     const labels = {
@@ -159,7 +167,11 @@ export function PageLayout({
                 strokeWidth="2"
               />
             </svg>
-            <span>{locationLabel}</span>
+            {pageTitle ? (
+              <h1 className="location-bar__title">{locationLabel}</h1>
+            ) : (
+              <span>{locationLabel}</span>
+            )}
           </div>
         )}
 

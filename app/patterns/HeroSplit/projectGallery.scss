@@ -1,45 +1,79 @@
 .project-gallery {
   display: grid;
-  gap: clamp(2.5rem, 5vw, 6rem);
-  padding-block: clamp(1.5rem, 3vw, 4.9rem);
+  gap: 3.2rem;
+  padding-block: 0.4rem 3.2rem;
   container-type: inline-size;
 }
 
 .hero-split.project-gallery__entry {
+  .hs-grid {
+    border-block: 1px solid currentColor;
+  }
+
+  .hs-leftTop {
+    aspect-ratio: 3 / 2;
+    border-bottom: 1px solid currentColor;
+  }
+
   .hs-leftBottom {
-    display: grid;
+    display: block;
     aspect-ratio: auto;
     overflow: visible;
   }
 
   .hs-quote {
+    display: block;
     height: auto;
+    text-align: start;
   }
 
-  .hs-img img {
-    object-fit: contain;
+  .hs-quote .hs-quote__inner {
+    padding: 2rem 0;
+    font-size: var(--nc-fliesstext-mobil-size);
+    line-height: var(--nc-fliesstext-mobil-line);
+    font-weight: 400;
+    text-align: start;
+    text-wrap: wrap;
+  }
+
+  .hs-img > img {
+    object-fit: cover;
+  }
+
+  .hs-img__hover {
+    pointer-events: none;
   }
 
   @media (min-width: 768px) {
-    .hs-leftBottom {
-      min-block-size: calc(50cqi * 422 / 781);
+    .hs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     .hs-right {
       box-sizing: border-box;
+      min-height: calc(50cqi * 6 / 5);
       border-inline-start: 1px solid currentColor;
+    }
+
+    .hs-quote .hs-quote__inner {
+      padding: clamp(2rem, 3.4cqi, 4.9rem) 2rem 2rem 0;
+      font-size: var(--nc-fliesstext-desktop-size);
+      line-height: var(--nc-fliesstext-desktop-line);
     }
   }
 
   @media (max-width: 767px) {
     .hs-right {
-      aspect-ratio: var(--hs-right-aspect);
+      aspect-ratio: 5 / 6;
+      border-bottom: 1px solid currentColor;
     }
   }
 
   &--without-right {
     .hs-grid {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
       grid-template-areas: 'leftTop' 'leftBottom';
     }
 
@@ -48,47 +82,75 @@
     }
 
     @media (min-width: 768px) {
+      .hs-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: 'leftTop leftBottom';
+      }
+
       .hs-leftTop {
-        max-inline-size: 50%;
-        margin-inline: auto;
+        border-bottom: 0;
+        border-inline-end: 1px solid currentColor;
+      }
+
+      .hs-quote .hs-quote__inner {
+        padding-inline-start: 2rem;
       }
     }
   }
 
-  &--without-left .hs-leftTop {
-    display: none;
+  &--without-left {
+    .hs-leftTop {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .hs-grid {
+        grid-template-rows: auto;
+        grid-template-areas: 'leftBottom right';
+      }
+    }
+
+    @media (max-width: 767px) {
+      .hs-grid {
+        grid-template-areas: 'right' 'leftBottom';
+      }
+    }
+  }
+
+  &--without-left&--without-right {
+    .hs-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas: 'leftBottom';
+    }
   }
 }
 
 .project-gallery__details {
   overflow-wrap: anywhere;
 
-  h2 {
-    margin: 0 0 0.5em;
-    font-size: 1.15em;
-  }
-
-  p {
-    margin: 0 0 0.4em;
+  h1, h2, h3, h4, h5, h6, p, strong, b, em, i, li {
     font-size: inherit;
     line-height: inherit;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
   }
 
   .project-gallery__description {
-    margin-top: 0.8em;
     white-space: pre-line;
 
     a {
       text-decoration: underline;
     }
 
-    ul,
-    ol {
-      width: fit-content;
-      max-width: 100%;
-      margin: 0 auto 0.4em;
+    ul, ol {
+      margin: 0;
       padding-inline-start: 1.25em;
-      text-align: start;
     }
 
     ul {
@@ -98,20 +160,5 @@
     ol {
       list-style: decimal;
     }
-  }
-}
-
-.project-gallery__extra {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid currentColor;
-
-  img {
-    width: 100%;
-    height: auto;
-    max-height: 24rem;
-    object-fit: contain;
   }
 }

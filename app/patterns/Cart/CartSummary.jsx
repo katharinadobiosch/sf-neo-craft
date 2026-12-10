@@ -1,4 +1,5 @@
 import {Money} from '@shopify/hydrogen';
+import {useId, useState} from 'react';
 import {useRouteLoaderData} from 'react-router';
 import {WARRANTY_PATH} from '~/patterns/Footer';
 import {useCartDetails} from './CartDetails';
@@ -11,6 +12,8 @@ export function CartSummary({cart, layout}) {
   const rootData = useRouteLoaderData('root');
   const language = rootData?.consent?.language === 'EN' ? 'en' : 'de';
   const legalGuaranteeImage = rootData?.legalGuaranteeImages?.[language];
+  const [legalOpen, setLegalOpen] = useState(false);
+  const legalId = useId();
 
   const subtotal = cart?.cost?.subtotalAmount;
   const checkoutUrl = cart?.checkoutUrl;
@@ -107,9 +110,52 @@ export function CartSummary({cart, layout}) {
             </a>
             <a href={WARRANTY_PATH} target="_blank" rel="noopener noreferrer">
               {english
-                ? '5-Year Manufacturer’s Warranty'
-                : '5 Jahre Herstellergarantie'}
+                ? 'Our 5-year warranty conditions'
+                : 'Unsere 5-Jahres-Garantiebedingungen'}
             </a>
+            {legalGuaranteeImage && (
+              <div
+                className="nc-cart-summary__legal-notice"
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setLegalOpen(true);
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === 'mouse') setLegalOpen(false);
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setLegalOpen(false);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') setLegalOpen(false);
+                }}
+              >
+                <button
+                  type="button"
+                  className="nc-cart-summary__legal-trigger"
+                  aria-expanded={legalOpen}
+                  aria-controls={legalId}
+                  onClick={() => setLegalOpen((open) => !open)}
+                >
+                  {english ? 'Your legal warranty' : 'Deine gesetzliche Gewährleistung'}
+                </button>
+                <div
+                  id={legalId}
+                  className="nc-cart-summary__legal"
+                  hidden={!legalOpen}
+                >
+                  <img
+                    src={legalGuaranteeImage}
+                    alt={
+                      english
+                        ? 'Information about the legal guarantee'
+                        : 'Informationen zur gesetzlichen Gewährleistung'
+                    }
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -169,20 +215,14 @@ export function CartSummary({cart, layout}) {
           <span className="nc-cart-summary__arrow" aria-hidden="true">
             →
           </span>
-          <div>
-            <strong>
-              {subtotal?.amount ? <Money data={subtotal} /> : '—'}
-            </strong>
-            <small>
-              {english
-                ? 'Subtotal, incl. VAT, plus shipping costs*'
-                : 'Zwischensumme, inkl. MwSt., zzgl. Versandkosten*'}
-              <br />
-              {english
-                ? '(*will be calculated at check out)'
-                : '(*werden an der Kasse berechnet)'}
-            </small>
+          <div className="nc-cart-summary__amount">
+            {subtotal?.amount ? <Money data={subtotal} /> : '—'}
           </div>
+          <small>
+            {english
+              ? 'incl. VAT, plus shipping costs'
+              : 'inkl. MwSt., zzgl. Versandkosten'}
+          </small>
         </div>
 
         <button
@@ -207,19 +247,6 @@ export function CartSummary({cart, layout}) {
         </p>
       )}
 
-      {legalGuaranteeImage && (
-        <div className="nc-cart-summary__legal">
-          <img
-            src={legalGuaranteeImage}
-            alt={
-              language === 'de'
-                ? 'Informationen zur gesetzlichen Gewährleistung'
-                : 'Information about the legal guarantee'
-            }
-            loading="lazy"
-          />
-        </div>
-      )}
     </section>
   );
 }
