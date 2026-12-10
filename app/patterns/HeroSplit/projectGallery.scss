@@ -118,7 +118,7 @@
     }
   }
 
-  &--without-left&--without-right {
+  &--without-left.project-gallery__entry--without-right {
     .hs-grid {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto;
