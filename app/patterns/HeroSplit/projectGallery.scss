@@ -20,6 +20,7 @@
   }
 
   .hs-leftBottom {
+    grid-area: leftBottom;
     display: block;
     aspect-ratio: auto;
     overflow: visible;
@@ -78,61 +79,6 @@
     }
   }
 
-  &--without-right {
-    .hs-grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      grid-template-areas: 'leftTop' 'leftBottom';
-    }
-
-    .hs-right {
-      display: none;
-    }
-
-    @media (min-width: 768px) {
-      .hs-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: auto;
-        grid-template-areas: 'leftTop leftBottom';
-      }
-
-      .hs-leftTop {
-        border-bottom: 0;
-        border-inline-end: 1px solid currentColor;
-      }
-
-      .hs-quote .hs-quote__inner {
-        padding-inline-start: 2rem;
-      }
-    }
-  }
-
-  &--without-left {
-    .hs-leftTop {
-      display: none;
-    }
-
-    @media (min-width: 768px) {
-      .hs-grid {
-        grid-template-rows: auto;
-        grid-template-areas: 'leftBottom right';
-      }
-    }
-
-    @media (max-width: 767px) {
-      .hs-grid {
-        grid-template-areas: 'right' 'leftBottom';
-      }
-    }
-  }
-
-  &--without-left.project-gallery__entry--without-right {
-    .hs-grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto;
-      grid-template-areas: 'leftBottom';
-    }
-  }
 }
 
 .project-gallery__details {

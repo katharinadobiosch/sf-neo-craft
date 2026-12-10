@@ -126,6 +126,18 @@ for (const path of ['/bespoke', '/projects']) {
       if (await heading.count()) {
         await expect(heading).toHaveCSS('font-weight', '400');
       }
+      for (const entry of await entries.all()) {
+        const grid = entry.locator('.hs-grid');
+        await expect(entry.locator('.hs-leftTop')).toBeVisible();
+        await expect(entry.locator('.hs-leftBottom')).toBeVisible();
+        await expect(entry.locator('.hs-right')).toBeVisible();
+        await expect(grid).toHaveCSS(
+          'grid-template-areas',
+          (await page.evaluate(() => matchMedia('(min-width: 768px)').matches)) === false
+            ? '"right" "leftTop" "leftBottom"'
+            : '"leftTop right" "leftBottom right"',
+        );
+      }
       const image = first.locator('.hs-img > img').first();
       await expect(image).toBeVisible();
     }

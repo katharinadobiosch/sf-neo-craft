@@ -55,13 +55,7 @@ export function ProjectGallery({
             <div className="project-gallery__item" key={id}>
               <HeroSplit_GalleryBand
                 ariaLabel={title || (english ? 'Project' : 'Projekt')}
-                className={[
-                  'project-gallery__entry',
-                  !portrait && 'project-gallery__entry--without-right',
-                  !landscape && 'project-gallery__entry--without-left',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className="project-gallery__entry"
                 leftImg={withAlt(landscape)}
                 leftHoverImg={withAlt(landscapeHover)}
                 rightImg={withAlt(portrait)}
