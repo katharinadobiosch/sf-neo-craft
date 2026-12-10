@@ -1,8 +1,12 @@
 .project-gallery {
   display: grid;
   gap: 3.2rem;
-  padding-block: 0.4rem 3.2rem;
+  padding-block: 2rem 3.2rem;
   container-type: inline-size;
+
+  @media (min-width: 768px) {
+    padding-block-start: 3rem;
+  }
 }
 
 .hero-split.project-gallery__entry {
