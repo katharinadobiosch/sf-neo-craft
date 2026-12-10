@@ -21,6 +21,10 @@
     overflow: visible;
   }
 
+  &[data-band='left'] .hs-leftBottom {
+    background: #fff;
+  }
+
   .hs-quote {
     display: block;
     height: auto;
