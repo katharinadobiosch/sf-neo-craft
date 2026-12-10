@@ -1,6 +1,5 @@
 import {RichText} from '@shopify/hydrogen';
 import {HeroSplit_GalleryBand} from './index';
-import './projectGallery.scss';
 
 type ProjectImage = {
   url: string;

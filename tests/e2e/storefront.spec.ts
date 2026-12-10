@@ -108,26 +108,40 @@ test('Mobile: Header, Konfigurator, Cart und Footer ohne horizontales Overflow',
   expect(overflow, 'Horizontales Scrollen auf Mobile').toBeLessThanOrEqual(2);
 });
 
-for (const [path, className] of [['/bespoke', 'bespoke'], ['/projects', 'highlights']] as const) {
-  test(`${path}: Bilder, Grid und Hoverwechsel`, async ({page, isMobile}) => {
+for (const path of ['/bespoke', '/projects']) {
+  test(`${path}: Bilder, Grid, Hover und Reload`, async ({page, isMobile}) => {
     await page.goto(path);
-    const grid = page.locator(`.collections.${className} .collections-grid`);
-    await expect(grid).toBeVisible();
-    const cards = grid.locator('.product-item');
-    expect(await cards.count()).toBeGreaterThan(0);
-    const first = cards.first();
-    await expect(first.locator('.card__img--primary')).toBeVisible();
-    const columns = await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns);
-    if (!isMobile) {
-      expect(columns.trim().split(/\s+/).length).toBe(2);
-    } else {
-      expect(await grid.evaluate(el => getComputedStyle(el).display)).toBe('block');
+    const entries = page.locator('.project-gallery__entry');
+    await expect(entries.first()).toBeVisible();
+
+    async function checkLayout() {
+      const first = entries.first();
+      const grid = first.locator('.hs-grid');
+      const text = first.locator('.hs-quote__inner');
+      await expect(grid).toHaveCSS('display', 'grid');
+      await expect(text).toHaveCSS('text-align', /^(start|left)$/);
+      await expect(text).toHaveCSS('font-weight', '400');
+      await expect(first.locator('.hs-leftBottom')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      const heading = text.locator('h1, h2, h3, h4, h5, h6').first();
+      if (await heading.count()) {
+        await expect(heading).toHaveCSS('font-weight', '400');
+      }
+      const image = first.locator('.hs-img > img').first();
+      await expect(image).toBeVisible();
     }
-    const withHover = cards.filter({has: page.locator('.card__img--secondary')}).first();
-    if (!isMobile && await withHover.count()) {
-      await withHover.hover();
-      await expect(withHover.locator('.card__img--secondary')).toHaveCSS('opacity', '1');
-      await expect(withHover.locator('.card__img--primary')).toHaveCSS('opacity', '0');
+
+    await checkLayout();
+    await page.reload();
+    await checkLayout();
+
+    if (!isMobile) {
+      const slots = entries.locator('.hs-img').filter({has: page.locator('.hs-img__hover')});
+      for (const slot of await slots.all()) {
+        await slot.hover();
+        await expect(slot.locator('.hs-img__hover')).toHaveCSS('opacity', '1');
+        await page.locator('.location-bar').hover();
+        await expect(slot.locator('.hs-img__hover')).toHaveCSS('opacity', '0');
+      }
     }
   });
 }
@@ -135,7 +149,7 @@ for (const [path, className] of [['/bespoke', 'bespoke'], ['/projects', 'highlig
 test('Content: offensichtliche Testtitel und Platzhalter erkennen', async ({page}) => {
   for (const route of ['/bespoke', '/projects']) {
     await page.goto(route);
-    const titles = await page.locator('.product-caption').allInnerTexts();
+    const titles = await page.locator('.project-gallery__details').allInnerTexts();
     expect(titles.length, `Keine Projekte in ${route}`).toBeGreaterThan(0);
     const suspicious = titles.filter(text =>
       /(?:titel?\s+(?:unter\s+bild|querformat|hochformat)|\btest\b|\bkopie\b|\bcopy\s*\d+\b|\blorem\b|\bplaceholder\b)/i.test(text)

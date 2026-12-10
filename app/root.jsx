@@ -26,6 +26,7 @@ import cartStyles from '~/patterns/Cart/cart.scss?url';
 import teaserDuoHomepageStyles from '~/patterns/TeaserDuoHomepage/teaserDuoHomepage.scss?url';
 import teaserDuoStyles from '~/patterns/TeaserDuo/teaserDuo.scss?url';
 import heroSplitStyles from '~/patterns/HeroSplit/heroSplit.scss?url';
+import projectGalleryStyles from '~/patterns/HeroSplit/projectGallery.scss?url';
 import pdpStyles from '~/patterns/ProductDetailInformation/ProductDetailInformation.scss?url';
 import mediaGalleryStyles from '~/patterns/MediaGallery/mediaGallery.scss?url';
 import configuratorStyles from '~/patterns/Configurator/configurator.scss?url';
@@ -89,6 +90,7 @@ export function links() {
     {rel: 'stylesheet', href: teaserDuoHomepageStyles},
     {rel: 'stylesheet', href: teaserDuoStyles},
     {rel: 'stylesheet', href: heroSplitStyles},
+    {rel: 'stylesheet', href: projectGalleryStyles},
     {rel: 'stylesheet', href: pdpStyles},
     {rel: 'stylesheet', href: mediaGalleryStyles},
     {rel: 'stylesheet', href: configuratorStyles},
