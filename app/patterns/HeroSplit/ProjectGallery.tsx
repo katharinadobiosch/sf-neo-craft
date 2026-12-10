@@ -19,10 +19,6 @@ export type Project = {
   descriptionIsRichText: boolean;
 };
 
-function isPortrait(image: ProjectImage) {
-  return Boolean(image.width && image.height && image.height > image.width);
-}
-
 export function ProjectGallery({
   items,
   english,
@@ -43,10 +39,8 @@ export function ProjectGallery({
           description,
           descriptionIsRichText,
         }) => {
-          const [landscape, landscapeHover] = images.filter(
-            (image) => !isPortrait(image),
-          );
-          const [portrait, portraitHover] = images.filter(isPortrait);
+          // Shopify list order defines the four fixed gallery slots.
+          const [left, leftHover, right, rightHover] = images;
 
           const withAlt = (image?: ProjectImage) =>
             image && {...image, altText: image.altText || title};
@@ -56,10 +50,10 @@ export function ProjectGallery({
               <HeroSplit_GalleryBand
                 ariaLabel={title || (english ? 'Project' : 'Projekt')}
                 className="project-gallery__entry"
-                leftImg={withAlt(landscape)}
-                leftHoverImg={withAlt(landscapeHover)}
-                rightImg={withAlt(portrait)}
-                rightHoverImg={withAlt(portraitHover)}
+                leftImg={withAlt(left)}
+                leftHoverImg={withAlt(leftHover)}
+                rightImg={withAlt(right)}
+                rightHoverImg={withAlt(rightHover)}
                 details={
                   <div className="project-gallery__details">
                     {title && !description && <h2>{title}</h2>}
