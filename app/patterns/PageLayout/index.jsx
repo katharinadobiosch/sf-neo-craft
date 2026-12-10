@@ -48,6 +48,10 @@ export function PageLayout({
     location.pathname === '/collections/main-collection';
 
   const showLocationBar = !isCollectionHomepage;
+  const isLegalContentPage =
+    location.pathname.startsWith('/pages/') ||
+    location.pathname.startsWith('/policies/') ||
+    location.pathname === '/withdrawal';
 
   const formatLocationPart = (value = '') => {
     let decodedValue = value;
@@ -177,7 +181,14 @@ export function PageLayout({
           </div>
         )}
 
-        <main className={showLocationBar ? 'main--with-location' : ''}>
+        <main
+          className={[
+            showLocationBar && 'main--with-location',
+            isLegalContentPage && 'main--legal',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {children}
         </main>
 

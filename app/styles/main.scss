@@ -96,6 +96,14 @@ body {
 
   &.main--with-location {
     padding-top: calc(var(--header-h) + 4rem);
+
+    &.main--legal {
+      padding-top: calc(var(--header-h) + 4rem + 2rem);
+
+      @media (min-width: 768px) {
+        padding-top: calc(var(--header-h) + 4rem + 3rem);
+      }
+    }
   }
 
   @media (min-width: 768px) {
