@@ -190,3 +190,13 @@ test('Warranty: page title appears in the location bar once', async ({page}) => 
   await expect(page.locator('.location-bar h1')).not.toHaveText('PAGES');
   await expect(page.locator('main .page > header h1')).toHaveCount(0);
 });
+
+
+test('Refund policy: actual policy title is in the location bar', async ({page}) => {
+  await page.goto('/policies/refund-policy');
+  const title = page.locator('.location-bar h1');
+  await expect(title).toBeVisible();
+  await expect(title).not.toHaveText('POLICIES');
+  await expect(page.locator('main .policy > h1')).toHaveCount(0);
+  await expect(page.locator('main .policy section')).not.toBeEmpty();
+});

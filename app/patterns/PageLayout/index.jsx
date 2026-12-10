@@ -27,7 +27,9 @@ export function PageLayout({
   const matches = useMatches();
   const pageTitle = location.pathname.startsWith('/pages/')
     ? matches.find((match) => match.id === 'routes/pages.$handle')?.data?.page?.title
-    : undefined;
+    : location.pathname.startsWith('/policies/')
+      ? matches.find((match) => match.id === 'routes/policies.$handle')?.data?.policy?.title
+      : undefined;
 
   function getHeaderVariant(pathname) {
     // Kunde: Cart Header schwarz, sonst weiß
@@ -91,7 +93,7 @@ export function PageLayout({
       return `COLLECTION / ${formatLocationPart(parts[1])}`;
     }
 
-    if (parts[0] === 'pages') {
+    if (parts[0] === 'pages' || (parts[0] === 'policies' && parts[1])) {
       return pageTitle?.toUpperCase() || formatLocationPart(parts[1]);
     }
 
