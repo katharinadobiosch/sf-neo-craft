@@ -571,30 +571,69 @@
   &__actions {
     display: grid;
     grid-template-columns: 1fr;
-    border: 1px solid #000;
-    margin-top: -1px;
+    border-bottom: 1px solid #000;
   }
 
-  &__subtotal {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: center;
+  &__contact,
+  &__checkout {
+    display: flex;
     align-items: center;
-    column-gap: 1.2rem;
-    padding: 18px 22px;
+    min-height: 65px;
+    padding: 18px 16px;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-size: 1.5rem;
+    color: #000;
+    background: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease;
 
-    small {
-      grid-column: 2;
-      font-size: 1rem;
-      line-height: 1.3;
+    &:hover,
+    &:focus-visible {
+      background: #000;
+      color: #fff;
     }
   }
 
+  // Side lines live on the cells so the column divider sits exactly on the rows' divider.
+  &__contact {
+    border-inline: 1px solid #000;
+    border-bottom: 1px solid #000;
+  }
+
+  &__checkout {
+    display: flex;
+    flex-wrap: wrap;
+    border-inline: 1px solid #000;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    text-align: left;
+
+    small {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  }
+
+  // Wraps below "Check Out →" when the cell is too narrow, instead of breaking the amount.
+  &__total {
+    flex: 1 1 0;
+  }
+
   &__amount {
+    display: block;
     font-size: 1.8rem;
     font-weight: 700;
     line-height: 1.3;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 
   &__arrow {
@@ -607,55 +646,39 @@
     margin-top: 16px;
   }
 
-  &__action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px 12px;
-    min-height: 65px;
-    border: 0;
-    border-radius: 0;
-    font: inherit;
-    cursor: pointer;
-    color: #000;
-    background: #fff;
-    text-align: center;
-    text-decoration: none;
-    font-size: 1.5rem;
-    transition: background 180ms ease, color 180ms ease;
-
-    &:hover,
-    &:focus-visible {
-      background: #000;
-      color: #fff;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      pointer-events: none;
-    }
-  }
-
   @media (min-width: 768px) {
-    &__row {
-      grid-template-columns: 39% 61%;
-    }
-
     &__label,
     &__value {
       padding: 20px 24px;
     }
 
-    &__label {
-      border-right: 1px solid #000;
-    }
-
-    &__actions {
-      grid-template-columns: 1fr;
+    &__contact,
+    &__checkout {
+      padding: 20px 24px;
     }
   }
 
+  // The summary column is too narrow for a label/value split below 992px.
   @media (min-width: 992px) {
+    &__row,
+    &__actions {
+      grid-template-columns: 39% 61%;
+    }
+
+    &__label {
+      display: flex;
+      align-items: center;
+      border-right: 1px solid #000;
+    }
+
+    &__contact {
+      border-bottom: 0;
+    }
+
+    &__checkout {
+      border-inline-start: 0;
+    }
+
     &__label,
     &__value {
       padding: 22px 30px;
@@ -669,12 +692,10 @@
       gap: 10px;
     }
 
-    &__actions {
-      margin-top: 0;
-    }
-
-    &__action {
+    &__contact,
+    &__checkout {
       font-size: 1.6rem;
+      padding-inline: 30px;
     }
   }
 }
@@ -756,11 +777,5 @@
     flex: 0 0 50%;
     width: 50%;
     padding-inline-start: 4.9rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .cart .nc-cart-summary--page .nc-cart-summary__actions {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 }

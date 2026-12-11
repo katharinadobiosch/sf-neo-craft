@@ -73,7 +73,7 @@ export function CartSummary({cart, layout}) {
       <div className="nc-cart-summary__table">
         <div className="nc-cart-summary__row">
           <div className="nc-cart-summary__label">
-            {english ? 'Message' : 'Nachricht'}
+            {english ? 'Order Note' : 'Bestellnotiz'}
           </div>
           <div className="nc-cart-summary__value">
             <textarea
@@ -86,8 +86,8 @@ export function CartSummary({cart, layout}) {
               }}
               placeholder={
                 english
-                  ? 'Leave us a message'
-                  : 'Hinterlasse eine Nachricht zu deiner Bestellung'
+                  ? 'Add a note to your order (optional)'
+                  : 'Anmerkung zu deiner Bestellung (optional)'
               }
               aria-label={english ? 'Order message' : 'Bestellnachricht'}
             />
@@ -96,7 +96,7 @@ export function CartSummary({cart, layout}) {
 
         <div className="nc-cart-summary__row">
           <div className="nc-cart-summary__label">
-            {english ? 'Notices' : 'Hinweise'}
+            {english ? 'Legal Information' : 'Rechtliche Informationen'}
           </div>
           <div className="nc-cart-summary__value nc-cart-summary__notices">
             <a
@@ -211,32 +211,33 @@ export function CartSummary({cart, layout}) {
       </div>
 
       <div className="nc-cart-summary__actions">
-        <div className="nc-cart-summary__subtotal">
-          <span className="nc-cart-summary__arrow" aria-hidden="true">
-            →
-          </span>
-          <div className="nc-cart-summary__amount">
-            {subtotal?.amount ? <Money data={subtotal} /> : '—'}
-          </div>
-          <small>
-            {english
-              ? 'incl. VAT, plus shipping costs'
-              : 'inkl. MwSt., zzgl. Versandkosten'}
-          </small>
-        </div>
+        <a className="nc-cart-summary__contact" href={contactHref}>
+          {english ? 'Question About Your Cart?' : 'Fragen zu deinem Warenkorb?'}
+        </a>
 
         <button
           type="button"
-          className="nc-cart-summary__action"
+          className="nc-cart-summary__checkout"
           disabled={!checkoutUrl || checkingOut}
           onClick={() => goToCheckout(cart.id, checkoutUrl)}
         >
-          {english ? 'Check Out' : 'Zur Kasse gehen'}
+          <span className="nc-cart-summary__checkout-label">
+            {english ? 'Check Out' : 'Zur Kasse gehen'}
+          </span>
+          <span className="nc-cart-summary__arrow" aria-hidden="true">
+            →
+          </span>
+          <span className="nc-cart-summary__total">
+            <span className="nc-cart-summary__amount">
+              {subtotal?.amount ? <Money as="span" data={subtotal} /> : '—'}
+            </span>
+            <small>
+              {english
+                ? 'incl. VAT, plus shipping costs'
+                : 'inkl. MwSt., zzgl. Versandkosten'}
+            </small>
+          </span>
         </button>
-
-        <a className="nc-cart-summary__action" href={contactHref}>
-          {english ? 'Contact our Team' : 'Unser Team kontaktieren'}
-        </a>
       </div>
 
       {saveFailed && (

@@ -77,7 +77,7 @@ test('Warenkorb: korrekte Variante, Stückpreis und Menge', async ({page}) => {
   const expectedRod = new URL(page.url()).searchParams.get('Metal Rod');
   expect(expectedRod).toBeTruthy();
 
-  await page.getByRole('button', {name: 'Add to Cart'}).click();
+  await page.getByRole('button', {name: 'Add To Cart'}).click();
   const dialog = page.locator('.overlay.expanded[data-aside-type="cart"]');
   await expect(dialog).toBeVisible();
   const line = dialog.locator('.cart-line').first();
@@ -90,6 +90,44 @@ test('Warenkorb: korrekte Variante, Stückpreis und Menge', async ({page}) => {
   await expect(line.locator('.qty-value')).toHaveText('2', {timeout: 20_000});
 });
 
+test('Warenkorb-Seite: Checkout-Button mit Summe, Kontaktlink, Notiz und Einwilligung', async ({page}) => {
+  await page.goto('/locale/EN?redirectTo=/products/dia');
+  await expect(page.locator('.product-form')).toBeVisible();
+  await page.getByRole('button', {name: 'Add To Cart'}).click();
+  await expect(page.locator('.overlay.expanded[data-aside-type="cart"] .cart-line').first()).toBeVisible({timeout: 20_000});
+  await page.goto('/cart');
+
+  const summary = page.locator('.nc-cart-summary--page');
+  const checkout = summary.getByRole('button', {name: /Check Out/});
+  await expect(checkout).toBeVisible();
+  await expect(checkout).toContainText('€');
+  await expect(checkout).toContainText('incl. VAT, plus shipping costs');
+  const subtotal = money(await checkout.locator('.nc-cart-summary__amount').innerText());
+  expect(subtotal).toBeGreaterThan(0);
+  await expect(checkout.locator('a')).toHaveCount(0);
+
+  const contact = summary.getByRole('link', {name: 'Question About Your Cart?'});
+  await expect(contact).toHaveAttribute('href', /^mailto:info@neocraft\.com\?subject=/);
+  await expect(contact).not.toContainText('€');
+  expect(decodeURIComponent((await contact.getAttribute('href'))!)).toContain('Product: https://neocraft.com/products/dia');
+
+  const isCartSave = (response: {url(): string; request(): {method(): string}}) =>
+    response.request().method() === 'POST' && /^\/cart(\.data)?$/.test(new URL(response.url()).pathname);
+
+  const consent = summary.getByRole('checkbox');
+  const consentSaved = page.waitForResponse(isCartSave);
+  await consent.check();
+  await consentSaved;
+
+  const noteSaved = page.waitForResponse(isCartSave);
+  await summary.getByPlaceholder('Add a note to your order (optional)').fill('Bitte vorsichtig verpacken');
+  await noteSaved;
+
+  await page.reload();
+  await expect(summary.getByRole('checkbox')).toBeChecked();
+  await expect(summary.getByPlaceholder('Add a note to your order (optional)')).toHaveValue('Bitte vorsichtig verpacken');
+});
+
 test('Mobile: Header, Konfigurator, Cart und Footer ohne horizontales Overflow', async ({page, isMobile}) => {
   test.skip(!isMobile, 'Nur auf Mobile relevant');
   await page.goto('/');
@@ -99,7 +137,7 @@ test('Mobile: Header, Konfigurator, Cart und Footer ohne horizontales Overflow',
   await page.getByRole('button', {name: 'Toggle menu'}).click();
   await openDia(page);
   await expect(page.locator('.configurator')).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Add to Cart'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Add To Cart'})).toBeVisible();
   await page.goto('/cart');
   await expect(page.locator('.cart-main:visible').first()).toBeVisible();
   await page.goto('/projects');

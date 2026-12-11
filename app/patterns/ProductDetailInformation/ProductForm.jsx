@@ -327,7 +327,7 @@ export function ProductForm({
                   : []
               }
             >
-              {currentVariant?.availableForSale ? 'Add to Cart' : 'Sold out'}
+              {currentVariant?.availableForSale ? 'Add To Cart' : 'Sold out'}
             </AddToCartButton>
 
             {requiresDriverSelection && !selectedDriver && (
@@ -345,7 +345,7 @@ export function ProductForm({
             window.location.href = 'mailto:info@neocraft.com';
           }}
         >
-          Contact our Team
+          Contact Our Team
         </button>
       </div>
     </div>
